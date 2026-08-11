@@ -48,9 +48,48 @@ export default function Scoreboard({ game, showFinal, pendingBids }: Props) {
     }
   }, [game.rounds.length])
 
-  const sorted = [...totals].sort((a, b) =>
-    game.config.lowestScoreWins ? a.total - b.total : b.total - a.total
-  )
+  const isPhase10 = game.config.id === 'phase-10'
+
+  const getPlayerPhase = (playerId: string) => {
+    let phase = 1
+    for (const round of game.rounds) {
+      const score = round.scores.find(s => s.entityId === playerId)
+      if (score?.note?.startsWith('phase:')) {
+        const completed = score.note.includes(':completed')
+        const phaseNum = parseInt(score.note.split(':')[1])
+        if (completed && phaseNum === phase) phase = Math.min(phase + 1, 10)
+      }
+    }
+    return phase
+  }
+
+  type SortMode = 'score' | 'seating' | 'phase'
+
+  const getSortOptions = (): { value: SortMode; label: string }[] => {
+    const options: { value: SortMode; label: string }[] = [
+      { value: 'score', label: 'Score' },
+      { value: 'seating', label: 'Seating' },
+    ]
+    if (isPhase10) options.push({ value: 'phase', label: 'Phase' })
+    return options
+  }
+
+  const [sortMode, setSortMode] = useState<SortMode>('seating')
+
+  const sorted = [...totals].sort((a, b) => {
+    if (sortMode === 'seating') {
+      const aIdx = entities.findIndex(e => e.id === a.id)
+      const bIdx = entities.findIndex(e => e.id === b.id)
+      return aIdx - bIdx
+    }
+    if (sortMode === 'phase' && isPhase10) {
+      const aPhase = getPlayerPhase(a.id)
+      const bPhase = getPlayerPhase(b.id)
+      if (aPhase !== bPhase) return bPhase - aPhase // highest phase first
+      return game.config.lowestScoreWins ? a.total - b.total : b.total - a.total
+    }
+    return game.config.lowestScoreWins ? a.total - b.total : b.total - a.total
+  })
 
   // Losing streak — last place 3+ rounds
   const getLosingStreak = (entityId: string) => {
@@ -77,21 +116,7 @@ export default function Scoreboard({ game, showFinal, pendingBids }: Props) {
 
   const lastRound = game.rounds[game.rounds.length - 1]
   const hasBids = game.config.hasBidding && lastRound?.scores.some(s => s.bid !== undefined)
-  const isPhase10 = game.config.id === 'phase-10'
   const isLongGame = game.rounds.length >= LONG_GAME_ROUNDS
-
-  const getPlayerPhase = (playerId: string) => {
-    let phase = 1
-    for (const round of game.rounds) {
-      const score = round.scores.find(s => s.entityId === playerId)
-      if (score?.note?.startsWith('phase:')) {
-        const completed = score.note.includes(':completed')
-        const phaseNum = parseInt(score.note.split(':')[1])
-        if (completed && phaseNum === phase) phase = Math.min(phase + 1, 10)
-      }
-    }
-    return phase
-  }
 
   return (
     <div className="scoreboard">
@@ -99,6 +124,17 @@ export default function Scoreboard({ game, showFinal, pendingBids }: Props) {
       {isLongGame && !showFinal && (
         <div className="long-game-warning">Still going? You people are dedicated 🏆</div>
       )}
+      <div className="scoreboard-sort">
+        {getSortOptions().map(opt => (
+          <button
+            key={opt.value}
+            className={`sort-btn ${sortMode === opt.value ? 'active' : ''}`}
+            onClick={() => setSortMode(opt.value)}
+          >
+            {opt.label}
+          </button>
+        ))}
+      </div>
       <div className="scoreboard-table-wrap" ref={scrollRef}>
         <table className="scoreboard-table">
           <thead>
@@ -115,12 +151,20 @@ export default function Scoreboard({ game, showFinal, pendingBids }: Props) {
                   {getNameEmoji(e.name) && <span style={{ marginRight: 4 }}>{getNameEmoji(e.name)}</span>}
                   {e.name}
                   {isPhase10 && (
-                    <span className="phase-badge" style={{ marginLeft: 4 }}>P{getPlayerPhase(e.id)}</span>
+                    <span className="phase-num">P{getPlayerPhase(e.id)}</span>
                   )}
                   {getLosingStreak(e.id) && <span title="On a losing streak" style={{ marginLeft: 4 }}>😬</span>}
                   {getWizardStreak(e.id) && <span title="3 exact bids in a row!" style={{ marginLeft: 4 }}>🎯</span>}
                 </td>
-                {e.roundScores.map((s, i) => <td key={i}>{s}</td>)}
+                {e.roundScores.map((s, i) => {
+                  const roundNote = game.rounds[i]?.scores.find(sc => sc.entityId === e.id)?.note
+                  const phaseCompleted = isPhase10 && roundNote?.includes(':completed')
+                  return (
+                    <td key={i} className={phaseCompleted ? 'phase-completed' : ''}>
+                      {s}{phaseCompleted && ' ✓'}
+                    </td>
+                  )
+                })}
                 <td className="total-col"><strong>{e.total}</strong></td>
               </tr>
             ))}

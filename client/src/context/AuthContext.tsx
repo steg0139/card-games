@@ -52,20 +52,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Global 401 detection — auto-logout on expired tokens
   useEffect(() => {
-    const originalFetch = window.fetch
-    window.fetch = async (...args) => {
-      const res = await originalFetch(...args)
-      if (res.status === 401 && user) {
-        const url = typeof args[0] === 'string' ? args[0] : (args[0] as Request).url
-        // Only auto-logout for our API calls, not login/register attempts
-        if (url.includes('/api/') && !url.includes('/api/auth/login') && !url.includes('/api/auth/register')) {
-          logout()
+    const handler = (e: PromiseRejectionEvent) => {
+      // Not useful for this approach
+    }
+    const originalFetch = window.fetch.bind(window)
+    const patchedFetch: typeof fetch = async (input, init) => {
+      const res = await originalFetch(input, init)
+      if (res.status === 401) {
+        const url = typeof input === 'string' ? input : input instanceof Request ? input.url : ''
+        if (url.includes('/api/') && !url.includes('/api/auth/login') && !url.includes('/api/auth/register') && !url.includes('/api/auth/reset')) {
+          setUser(null)
+          localStorage.removeItem('auth_user')
         }
       }
       return res
     }
+    window.fetch = patchedFetch
     return () => { window.fetch = originalFetch }
-  }, [user])
+  }, [])
 
   return <AuthContext.Provider value={{ user, loaded, login, register, logout }}>{children}</AuthContext.Provider>
 }

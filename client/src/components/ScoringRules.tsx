@@ -84,6 +84,7 @@ function getRules(config: GameConfig): RuleRow[] | null {
       return [
         { label: 'Cards 1–9',    value: '5 pts' },
         { label: 'Cards 10–12',  value: '10 pts' },
+        { label: 'Skip card',    value: '15 pts' },
         { label: 'Wild card',    value: '25 pts' },
         { label: '─── Phases ───', value: '' },
         { label: 'Phase 1',  value: '2 sets of 3' },
