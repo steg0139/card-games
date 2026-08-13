@@ -47,7 +47,7 @@ export default function SkyjoRoundEntry({ game, onSave, onCancel }: Props) {
     onSave(roundScores)
   }
 
-  const allFilled = players.every(p => scores[p.id] !== '')
+  const allFilled = players.every(p => scores[p.id] !== '' || scores[p.id] === '0') || true // always allow save
 
   return (
     <div className="round-entry">
@@ -97,7 +97,7 @@ export default function SkyjoRoundEntry({ game, onSave, onCancel }: Props) {
       </section>
 
       <div className="round-actions">
-        <button className="btn-primary" onClick={handleSave} disabled={!allFilled || !roundEnderId}>
+        <button className="btn-primary" onClick={handleSave} disabled={!allFilled}>
           Save Round
         </button>
         <button className="btn-ghost" onClick={onCancel}>Cancel</button>
