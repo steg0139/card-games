@@ -125,6 +125,12 @@ function getRules(config: GameConfig): RuleRow[] | null {
         { label: '3 matching in column', value: 'Discard (score 0)' },
       ]
 
+    case 'flip-7':
+      return [
+        { label: 'Win at',          value: '200+ points' },
+        { label: 'Scoring',         value: 'Enter each player\'s round score' },
+      ]
+
     case 'cribbage':
       return [
         { label: 'Win at',           value: 121 },

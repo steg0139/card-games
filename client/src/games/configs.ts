@@ -234,6 +234,21 @@ export const GAME_CONFIGS: GameConfig[] = [
     }
   },
   {
+    id: 'flip-7',
+    name: 'Flip 7',
+    playerMode: 'individual',
+    minPlayers: 3,
+    maxPlayers: 18,
+    hasBidding: false,
+    hasRounds: true,
+    lowestScoreWins: false,
+    roundScoring: 'free',
+    customRules: {
+      description: 'Highest score wins. Game ends at the end of the round in which a player reaches 200+ points.',
+      targetScore: 200
+    }
+  },
+  {
     id: 'euchre',
     name: 'Euchre',
     playerMode: 'both',

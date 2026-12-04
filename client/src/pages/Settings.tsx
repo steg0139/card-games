@@ -20,7 +20,7 @@ export default function Settings() {
   const [prefSaved, setPrefSaved] = useState(false)
 
   const CONFIGURABLE_GAMES = GAME_CONFIGS.filter(g =>
-    ['hand-and-foot', 'wizard', '500', 'skyjo', 'nerts', 'gin-rummy', 'cribbage', 'euchre', 'mexican-train'].includes(g.id)
+    ['hand-and-foot', 'wizard', '500', 'skyjo', 'flip-7', 'nerts', 'gin-rummy', 'cribbage', 'euchre', 'mexican-train'].includes(g.id)
   )
 
   const handleSelectPrefGame = (gameId: string) => {

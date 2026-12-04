@@ -14,6 +14,7 @@ A mobile-friendly web app for tracking scores across multiple card games. Suppor
 - **Phase 10** — tracks current phase per player, card point scoring
 - **Play Nine** — 9-hole golf card game, matching column bonuses, Hole-in-One scoring
 - **Skyjo** — round-ender doubling rule, auto-ends at 100
+- **Flip 7** — plain score entry, auto-ends at 200
 - **Nerts** — cards played to foundations (+1) vs cards left in pile (-2), first to 100
 - **The Game** — cooperative, tracks cards remaining as a team
 - **Custom** — any game with simple round-by-round scoring
